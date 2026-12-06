@@ -1,0 +1,43 @@
+# ---- Environment & secrets ----
+.env
+.env.*
+!.env.example
+
+# ---- Build output ----
+bin/
+dist/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# ---- Air (hot reload) ----
+tmp/
+build-errors.log
+
+# ---- Test & coverage ----
+*.test
+*.out
+coverage.html
+
+# ---- Go workspace / vendor ----
+vendor/
+go.work
+go.work.sum
+
+# ---- IDE & editor ----
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ---- Bruno: simpan collection, abaikan environment berisi token ----
+# Environment yang berisi token/password jangan di-commit.
+# Kalau mau commit, buat environments/local.example.bru tanpa nilai rahasia.
+environments/local.bru
+
+# ---- Logs ----
+*.log
+logs/

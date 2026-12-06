@@ -1,0 +1,15 @@
+services:
+  dbo_test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dbo_test
+    container_name: dbo_test
+    ports:
+      - "8080:8080"
+    env_file:
+      - ".env"
+    volumes:
+      - ./.env:/app/.env
+    restart: unless-stopped
+    network_mode: "host"

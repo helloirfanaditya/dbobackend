@@ -1,0 +1,1008 @@
+basePath: /api/v1
+definitions:
+  common.ErrorBody:
+    properties:
+      code:
+        type: string
+      message:
+        type: string
+    type: object
+  dbobackend_internal_dto_auth.LoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        minLength: 6
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  dbobackend_internal_dto_auth.LoginResponse:
+    properties:
+      accessToken:
+        type: string
+      expiredIn:
+        type: integer
+      refreshToken:
+        type: string
+    type: object
+  dbobackend_internal_dto_auth.ProfileResponse:
+    properties:
+      createdAt:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      role:
+        type: string
+      updatedAt:
+        type: string
+      username:
+        type: string
+    type: object
+  dbobackend_internal_dto_auth.RefreshRequest:
+    properties:
+      refreshToken:
+        type: string
+    required:
+    - refreshToken
+    type: object
+  dbobackend_internal_dto_auth.RegisterRequest:
+    properties:
+      email:
+        type: string
+      password:
+        minLength: 6
+        type: string
+      username:
+        maxLength: 50
+        minLength: 3
+        type: string
+    required:
+    - email
+    - password
+    - username
+    type: object
+  dbobackend_internal_dto_dashboard.DashboardPaymentStatusResponse:
+    properties:
+      count:
+        type: integer
+      total:
+        type: number
+    type: object
+  dbobackend_internal_dto_dashboard.DashboardResponse:
+    properties:
+      invoicesByStatus:
+        additionalProperties:
+          format: int64
+          type: integer
+        type: object
+      paymentsByStatus:
+        additionalProperties:
+          $ref: '#/definitions/dbobackend_internal_dto_dashboard.DashboardPaymentStatusResponse'
+        type: object
+      totalInvoices:
+        type: integer
+      totalPaymentAmount:
+        type: number
+      totalRefundAmount:
+        type: number
+    type: object
+  dbobackend_internal_dto_invoice.InvoiceCreateRequest:
+    properties:
+      amount:
+        type: number
+      description:
+        maxLength: 255
+        type: string
+      dueDate:
+        type: string
+    required:
+    - amount
+    - dueDate
+    type: object
+  dbobackend_internal_dto_invoice.InvoiceResponse:
+    properties:
+      amount:
+        type: number
+      createdAt:
+        type: string
+      description:
+        type: string
+      dueDate:
+        type: string
+      id:
+        type: string
+      invoiceNumber:
+        type: string
+      paymentToken:
+        type: string
+      status:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  dbobackend_internal_dto_invoice.UpdateInvoiceRequest:
+    properties:
+      description:
+        maxLength: 255
+        type: string
+      dueDate:
+        type: string
+    required:
+    - dueDate
+    type: object
+  dbobackend_internal_dto_payment.PaymentCreateIntentRequest:
+    properties:
+      paymentMethod:
+        enum:
+        - WALLET
+        - VA_DUMMY
+        - EWALLET_DUMMY
+        type: string
+    required:
+    - paymentMethod
+    type: object
+  dbobackend_internal_dto_payment.PaymentIntentResponse:
+    properties:
+      amount:
+        type: number
+      createdAt:
+        type: string
+      id:
+        type: string
+      invoiceId:
+        type: string
+      paymentMethod:
+        type: string
+      status:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  dbobackend_internal_dto_payment.PaymentInvoiceResponse:
+    properties:
+      amount:
+        type: number
+      createdAt:
+        type: string
+      description:
+        type: string
+      dueDate:
+        type: string
+      invoiceNumber:
+        type: string
+      status:
+        type: string
+    type: object
+  dbobackend_internal_dto_payment.PaymentSetStatusRequest:
+    properties:
+      status:
+        enum:
+        - SUCCESS
+        - FAILED
+        type: string
+    required:
+    - status
+    type: object
+  dbobackend_internal_dto_refund.RefundProcessRequest:
+    properties:
+      status:
+        enum:
+        - SUCCESS
+        - FAILED
+        type: string
+    required:
+    - status
+    type: object
+  dbobackend_internal_dto_refund.RefundRequestRequest:
+    properties:
+      invoiceId:
+        type: string
+      reason:
+        maxLength: 255
+        type: string
+    required:
+    - invoiceId
+    type: object
+  dbobackend_internal_dto_refund.RefundResponse:
+    properties:
+      amount:
+        type: number
+      createdAt:
+        type: string
+      id:
+        type: string
+      paymentIntentId:
+        type: string
+      reason:
+        type: string
+      status:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  dbobackend_internal_dto_wallet.WalletResponse:
+    properties:
+      balance:
+        type: number
+      id:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  dbobackend_internal_dto_wallet.WalletSetTopupStatusRequest:
+    properties:
+      status:
+        type: string
+      topupId:
+        type: string
+    required:
+    - status
+    - topupId
+    type: object
+  dbobackend_internal_dto_wallet.WalletTopupRequest:
+    properties:
+      amount:
+        type: number
+    required:
+    - amount
+    type: object
+  dbobackend_internal_dto_wallet.WalletTopupResponse:
+    properties:
+      amount:
+        type: number
+      createdAt:
+        type: string
+      id:
+        type: string
+      status:
+        type: string
+      updatedAt:
+        type: string
+      walletId:
+        type: string
+    type: object
+info:
+  contact: {}
+  title: Payment Sandbox API
+  version: "1.0"
+paths:
+  /admin/dashboard:
+    get:
+      parameters:
+      - description: Filter by merchant UUID
+        in: query
+        name: merchantId
+        type: string
+      - description: YYYY-MM-DD, inclusive
+        in: query
+        name: from
+        type: string
+      - description: YYYY-MM-DD, inclusive
+        in: query
+        name: to
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dbobackend_internal_dto_dashboard.DashboardResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: 'Admin: dashboard statistics'
+      tags:
+      - admin-dashboard
+  /admin/payment-intents/{id}/status:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Payment intent ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Status
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dbobackend_internal_dto_payment.PaymentSetStatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dbobackend_internal_dto_payment.PaymentIntentResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: 'Admin: resolve PENDING payment intent'
+      tags:
+      - admin-payment
+  /admin/refunds/{id}/approve:
+    post:
+      parameters:
+      - description: Refund ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dbobackend_internal_dto_refund.RefundResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: 'Admin: approve REQUESTED refund'
+      tags:
+      - admin-refunds
+  /admin/refunds/{id}/reject:
+    post:
+      parameters:
+      - description: Refund ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dbobackend_internal_dto_refund.RefundResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: 'Admin: reject REQUESTED refund'
+      tags:
+      - admin-refunds
+  /admin/refunds/{id}/status:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Refund ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Status
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dbobackend_internal_dto_refund.RefundProcessRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dbobackend_internal_dto_refund.RefundResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: 'Admin: process APPROVED refund to SUCCESS or FAILED'
+      tags:
+      - admin-refunds
+  /admin/wallet/topups/process:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Topup ID and status
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dbobackend_internal_dto_wallet.WalletSetTopupStatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dbobackend_internal_dto_wallet.WalletTopupResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: 'Admin: resolve PENDING topup'
+      tags:
+      - admin-wallet
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Login payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dbobackend_internal_dto_auth.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dbobackend_internal_dto_auth.LoginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+      summary: Login
+      tags:
+      - auth
+  /auth/profile:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dbobackend_internal_dto_auth.ProfileResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Get current user profile
+      tags:
+      - auth
+  /auth/refresh:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Refresh payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dbobackend_internal_dto_auth.RefreshRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dbobackend_internal_dto_auth.LoginResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+      summary: Refresh token pair
+      tags:
+      - auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Register payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dbobackend_internal_dto_auth.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+      summary: Register merchant
+      tags:
+      - auth
+  /invoice/create:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Invoice payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dbobackend_internal_dto_invoice.InvoiceCreateRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dbobackend_internal_dto_invoice.InvoiceResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Create invoice
+      tags:
+      - invoices
+  /invoice/detail/{id}:
+    get:
+      parameters:
+      - description: Invoice ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dbobackend_internal_dto_invoice.InvoiceResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Get invoice detail
+      tags:
+      - invoices
+  /invoice/list:
+    get:
+      parameters:
+      - description: PENDING, PAID, or EXPIRED
+        in: query
+        name: status
+        type: string
+      - description: Search invoice number or description
+        in: query
+        name: search
+        type: string
+      - description: YYYY-MM-DD, inclusive
+        in: query
+        name: from
+        type: string
+      - description: YYYY-MM-DD, inclusive
+        in: query
+        name: to
+        type: string
+      - default: 1
+        description: Page
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Per page
+        in: query
+        name: perPage
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dbobackend_internal_dto_invoice.InvoiceResponse'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: List my invoices
+      tags:
+      - invoices
+  /invoice/update/{id}:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Invoice ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Partial update
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dbobackend_internal_dto_invoice.UpdateInvoiceRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dbobackend_internal_dto_invoice.InvoiceResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Update PENDING invoice (description and/or dueDate)
+      tags:
+      - invoices
+  /pay/{token}:
+    get:
+      parameters:
+      - description: Payment token
+        in: path
+        name: token
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dbobackend_internal_dto_payment.PaymentInvoiceResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+      summary: 'Public: invoice detail by payment token'
+      tags:
+      - payment
+  /pay/{token}/intents:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Payment token
+        in: path
+        name: token
+        required: true
+        type: string
+      - description: Payment method
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dbobackend_internal_dto_payment.PaymentCreateIntentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dbobackend_internal_dto_payment.PaymentIntentResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+      summary: 'Public: create PENDING payment intent'
+      tags:
+      - payment
+  /refunds:
+    get:
+      parameters:
+      - default: 1
+        description: Page
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Per page
+        in: query
+        name: perPage
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dbobackend_internal_dto_refund.RefundResponse'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: 'Merchant: list my refunds'
+      tags:
+      - refunds
+  /refunds/request:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Refund payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dbobackend_internal_dto_refund.RefundRequestRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dbobackend_internal_dto_refund.RefundResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: 'Merchant: request full refund of a paid invoice'
+      tags:
+      - refunds
+  /wallet:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dbobackend_internal_dto_wallet.WalletResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Get my wallet balance
+      tags:
+      - wallet
+  /wallet/topups:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Topup payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dbobackend_internal_dto_wallet.WalletTopupRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dbobackend_internal_dto_wallet.WalletTopupResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/common.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Create PENDING topup
+      tags:
+      - wallet
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
